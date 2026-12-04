@@ -1,0 +1,12 @@
+Zotero PDF Pair 1.0.0
+Maintainer: Yiming Chang — https://changym963.github.io/
+Copyright (C) 2026 Yiming Chang for PDF Pair modifications.
+
+This independently maintained derivative is based on Split-View Reader by Fuling Lin and contributors (base 600f1bd99d9a52a99683702f6681bf34b83bfec3), including reader bridge work by MicroGrey (da48945321ae52f13edba683eb67b0e263f65f95).
+https://github.com/zerolfl/zotero-split-view-reader
+
+The bundled translation service derives from Zotero PDF2zh by guaguastandup and contributors (e783bb9ffd5cf3caf0efbb2cfd4d19f8d9f8a09e). See managed/PDF2zh-NOTICE.txt and managed/PDF2zh-LICENSE.txt.
+
+Code license: AGPL-3.0-or-later; see LICENSE.txt. Zotero Plugin Toolkit is MIT licensed. Generic Material Symbols icons are Apache-2.0 licensed; see licenses/. The adapted CC-CEDICT dictionary is CC BY-SA 4.0; see content/highlight-lexicon-LICENSE.txt.
+
+Matching complete source: zotero-pdf-pair-1.0.0-source.zip, distributed alongside this XPI. See its NOTICE.md for source revisions and modifications. Source and notices must accompany redistribution. Credits do not imply upstream endorsement or support of this release.

@@ -1,0 +1,37 @@
+[
+  {
+    "path": "index.html",
+    "previous": [
+      "0aa5ef966b1afd8c04fc19d9d115762f43be91859b45ddd973101c0c774eca3d"
+    ],
+    "sha256": "ca7a4e204db31ec899bc5726ee454f2e790fc481e34291b2e201c5830966d3fc"
+  },
+  {
+    "path": "favicon.svg",
+    "previous": [
+      "1099c0f92968e2f393a8debdd0fea999c840ce15c157b04f054655aa4b2349c4"
+    ],
+    "sha256": "94c5384c6b1ec5460001267e6c57521839344c790aa2ae7ba9cabe6d72aaba01"
+  },
+  {
+    "path": "notice.json",
+    "previous": [
+      "a8dd712dc2588c45710792c39d5c198f12d2a475ba845ef44eb91eb57c563e5a"
+    ],
+    "sha256": "e7fc85f5309bdb1951bf381e558386d69bb9b7fa16e7be76b0c9de98555309ad"
+  },
+  {
+    "path": "server.py",
+    "previous": [
+      "f21fb4b34e88654ed9076a778d5b632dda968317924075260ac10fee1f22435a"
+    ],
+    "sha256": "40ed4621400383e6422d72bf50dee33cc3123ac184eb94c7876eac5780333a07"
+  },
+  {
+    "path": "utils/auto_update.py",
+    "previous": [
+      "92b807722680ee15a7072dd23241e92686da3f8a4dc56cd81d856873b7ac6abd"
+    ],
+    "sha256": "b26033282aca736a15620a6a070bfc929a8ed1c8d91f87f64308f932d4353757"
+  }
+]

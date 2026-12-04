@@ -1,0 +1,9 @@
+highlight-lexicon.tsv is adapted from CC-CEDICT, copyright CC-CEDICT contributors.
+Source and download: https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+Project: https://cc-cedict.org/
+Snapshot: 2026-11-09T04:23:50Z
+License for both the original data and this adapted data: Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+Changes: short English glosses indexed by simplified and traditional Chinese terms; readings, explanatory parentheticals and longer definitions removed. See scripts/build-highlight-lexicon.py in the source release.
+This edition also includes the scientific sense "size" for 规模 / 規模.
+The project and dictionary contributors do not endorse this add-on.

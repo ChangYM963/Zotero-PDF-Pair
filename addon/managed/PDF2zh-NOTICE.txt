@@ -1,0 +1,4 @@
+Zotero PDF Pair's local Windows on-demand variant of Zotero PDF2zh by guaguastandup and contributors.
+Upstream: https://github.com/guaguastandup/zotero-pdf2zh/commit/e783bb9ffd5cf3caf0efbb2cfd4d19f8d9f8a09e
+AGPL-3.0. Local changes: batch startup hook, bundled server, lease/idle management, settings, official-provider relay, PDF Pair contact/branding, and disabled upstream announcements/source updater.
+Not an official upstream release. Complete current source is in the matching PDF Pair source archive. Its vendor-source/ directory also preserves the original source snapshot and preceding on-demand patches.

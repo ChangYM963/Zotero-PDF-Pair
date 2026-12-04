@@ -1,0 +1,271 @@
+<linkset>
+  <html:link rel="localization" href="__addonRef__-preferences.ftl" />
+  <html:style>
+    .svr-section-title { margin: 20px 0 8px 0; } .svr-setting-row { margin: 0; }
+    .svr-setting-desc { font-size: 0.9em; opacity: 0.7; margin: 2px 0 8px 0; }
+    .svr-inline-label { margin-right: 8px; } .pair-api-fields { display: grid;
+    grid-template-columns: max-content minmax(12em, 28em); align-items: center;
+    gap: 8px 12px; } .pair-api-fields input, .pair-api-fields select,
+    .pair-api-fields textarea { width: 100%; box-sizing: border-box; }
+    #pair-api-settings [hidden] { display: none !important; } .pair-api-actions
+    { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+  </html:style>
+</linkset>
+<groupbox
+  onload="Zotero.__addonInstance__.hooks.onPrefsEvent('load', { window })"
+>
+  <html:section id="pair-api-settings">
+    <html:h2 class="svr-section-title">模型接口与 API Key</html:h2>
+    <html:div class="pair-api-fields">
+      <html:label for="pair-api-key">OpenAI API Key</html:label>
+      <html:input
+        id="pair-api-key"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <html:label for="pair-api-base">OpenAI 接口</html:label>
+      <html:input
+        id="pair-api-base"
+        type="text"
+        readonly="readonly"
+        value="https://api.openai.com/v1"
+      />
+      <html:label for="pair-gemini-key">Gemini API Key</html:label>
+      <html:input
+        id="pair-gemini-key"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <html:label for="pair-gemini-base">Gemini 接口</html:label>
+      <html:input
+        id="pair-gemini-base"
+        type="text"
+        readonly="readonly"
+        value="https://generativelanguage.googleapis.com/v1beta/openai"
+      />
+      <html:label for="pair-qwen-key">Qwen（百炼）API Key</html:label>
+      <html:input
+        id="pair-qwen-key"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <html:label for="pair-qwen-base">Qwen 官方接口</html:label>
+      <html:input id="pair-qwen-base" type="text" spellcheck="false" />
+    </html:div>
+    <html:label
+      ><html:input id="pair-keys-show" type="checkbox" /> 显示本次输入的
+      Key</html:label
+    >
+    <html:p class="svr-setting-desc"
+      >Key 保存在本机。输入新 Key 后保存，留空沿用已保存的 Key。Qwen
+      接口需与百炼 Key 所属地域一致，可填写官方业务空间专属地址。</html:p
+    >
+    <html:h2 class="svr-section-title">PDF2zh 全文翻译</html:h2>
+    <html:div class="pair-api-fields">
+      <html:label for="pair-api-provider">翻译服务</html:label>
+      <html:select id="pair-api-provider">
+        <html:option value="siliconflowfree"
+          >SiliconFlow Free（免费）</html:option
+        >
+        <html:option value="openai">OpenAI 官方 API</html:option>
+        <html:option value="gemini">Gemini 官方 API</html:option>
+        <html:option value="qwenmt">Qwen-MT 翻译专用</html:option>
+      </html:select>
+      <html:label id="pair-api-model-label" for="pair-api-model"
+        >翻译模型</html:label
+      >
+      <html:div>
+        <html:input id="pair-api-model" type="text" spellcheck="false" />
+        <html:select id="pair-api-mt-model" hidden="hidden">
+          <html:option value="qwen-mt-plus">Qwen-MT Plus</html:option>
+          <html:option value="qwen-mt-flash">Qwen-MT Flash</html:option>
+        </html:select>
+      </html:div>
+      <html:label for="pair-api-effort">全文翻译推理强度</html:label>
+      <html:select id="pair-api-effort" />
+    </html:div>
+    <html:div id="pair-qwen-options" hidden="hidden">
+      <html:div class="pair-api-fields">
+        <html:label for="pair-qwen-domains">领域提示（英文，可选）</html:label>
+        <html:textarea
+          id="pair-qwen-domains"
+          rows="2"
+          placeholder="Academic papers in machine learning."
+        />
+        <html:label for="pair-qwen-terms">术语表（可选）</html:label>
+        <html:textarea
+          id="pair-qwen-terms"
+          rows="3"
+          placeholder="每行填写：原文 = 译文"
+        />
+      </html:div>
+    </html:div>
+    <html:h2 class="svr-section-title">高亮补配</html:h2>
+    <html:div class="pair-api-fields">
+      <html:label for="pair-align-provider">补配服务</html:label>
+      <html:select id="pair-align-provider">
+        <html:option value="openai">OpenAI 官方 API</html:option>
+        <html:option value="gemini">Gemini 官方 API</html:option>
+        <html:option value="qwen">Qwen 通用模型</html:option>
+      </html:select>
+      <html:label for="pair-align-model">高亮补配模型</html:label>
+      <html:input
+        id="pair-align-model"
+        type="text"
+        spellcheck="false"
+        list="pair-align-suggestions"
+      />
+      <html:datalist id="pair-align-suggestions" />
+      <html:label for="pair-align-effort">高亮补配推理强度</html:label>
+      <html:select id="pair-align-effort" />
+    </html:div>
+    <html:p class="svr-setting-desc"
+      >推理强度的可用档位取决于模型，较高强度可能增加耗时和费用。Qwen
+      补配使用通用模型的非思考模式。</html:p
+    >
+    <html:label
+      ><html:input id="pair-align-auto" type="checkbox" />
+      本机漏配时自动调用所选模型（按 API 计费）</html:label
+    >
+    <html:p class="svr-setting-desc"
+      >高亮补配会发送所选文字及两侧对应段落，使用该服务的
+      Key。已生成的中文附件可直接打开，修改模型后用于后续新翻译。</html:p
+    >
+    <html:div class="pair-api-actions">
+      <html:button type="button" id="pair-api-save">保存翻译设置</html:button>
+      <html:button type="button" id="pair-api-test"
+        >测试全文翻译模型（按 API 计费）</html:button
+      >
+      <html:button type="button" id="pair-align-test"
+        >测试高亮模型（按 API 计费）</html:button
+      >
+    </html:div>
+    <html:div id="pair-api-status" role="status" aria-live="polite" />
+  </html:section>
+  <!-- Basic Settings -->
+  <label>
+    <html:h2
+      data-l10n-id="pref-section-basic"
+      class="svr-section-title"
+    ></html:h2>
+  </label>
+  <checkbox
+    id="zotero-prefpane-__addonRef__-follow-focus"
+    preference="followFocusPrimary"
+    data-l10n-id="pref-follow-focus"
+    class="svr-setting-row"
+  />
+  <description data-l10n-id="pref-follow-focus-desc" class="svr-setting-desc" />
+  <hbox align="center" class="svr-setting-row">
+    <html:label
+      data-l10n-id="pref-split-tabs-title"
+      class="svr-inline-label"
+    ></html:label>
+    <menulist
+      id="zotero-prefpane-__addonRef__-split-tabs-title"
+      preference="splitTabsTitle"
+      native="true"
+    >
+      <menupopup>
+        <menuitem
+          value="titleCreatorYear"
+          data-l10n-id="pref-split-tabs-title-title-creator-year"
+        />
+        <menuitem
+          value="creatorYearTitle"
+          data-l10n-id="pref-split-tabs-title-creator-year-title"
+        />
+        <menuitem
+          value="attachmentTitle"
+          data-l10n-id="pref-split-tabs-title-attachment-title"
+        />
+        <menuitem
+          value="filename"
+          data-l10n-id="pref-split-tabs-title-filename"
+        />
+      </menupopup>
+    </menulist>
+  </hbox>
+  <description
+    data-l10n-id="pref-split-tabs-title-desc"
+    class="svr-setting-desc"
+  />
+</groupbox>
+
+<groupbox>
+  <!-- Appearance Settings -->
+  <label>
+    <html:h2
+      data-l10n-id="pref-section-appearance"
+      style="margin: 20px 0 0px 0"
+    ></html:h2>
+  </label>
+  <hbox align="center" style="margin-top: 0">
+    <html:label
+      data-l10n-id="pref-scrollbar-color"
+      style="margin-right: 8px"
+    ></html:label>
+    <html:span style="margin-right: 4px">R</html:span>
+    <html:input
+      type="number"
+      id="zotero-prefpane-__addonRef__-scrollbar-r"
+      min="0"
+      max="255"
+      preference="primaryScrollbarR"
+      style="width: 60px; margin-right: 8px"
+    />
+    <html:span style="margin-right: 4px">G</html:span>
+    <html:input
+      type="number"
+      id="zotero-prefpane-__addonRef__-scrollbar-g"
+      min="0"
+      max="255"
+      preference="primaryScrollbarG"
+      style="width: 60px; margin-right: 8px"
+    />
+    <html:span style="margin-right: 4px">B</html:span>
+    <html:input
+      type="number"
+      id="zotero-prefpane-__addonRef__-scrollbar-b"
+      min="0"
+      max="255"
+      preference="primaryScrollbarB"
+      style="width: 60px; margin-right: 8px"
+    />
+    <html:div
+      id="zotero-prefpane-__addonRef__-color-preview"
+      style="
+        width: 20px;
+        height: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin-left: 4px;
+      "
+    />
+  </hbox>
+  <description
+    data-l10n-id="pref-scrollbar-color-desc"
+    style="font-size: 0.9em; opacity: 0.7; margin: 2px 0 8px 0"
+  />
+</groupbox>
+
+<groupbox>
+  <html:p style="margin: 16px 0 4px; font-weight: 600"
+    >Zotero PDF Pair · __buildVersion__</html:p
+  >
+  <html:p style="margin: 0 0 12px">
+    <html:span data-l10n-id="pref-contact" />
+    <html:a
+      id="pair-project-contact"
+      href="__homepage__"
+      onclick="
+        event.preventDefault();
+        Zotero.launchURL(this.href);
+      "
+      >Yiming Chang · changym963.github.io</html:a
+    >
+  </html:p>
+</groupbox>

@@ -1,0 +1,26 @@
+# dot files
+.DS_Store
+.claude
+.cursor
+
+# Node.js
+node_modules
+pnpm-lock.yaml
+yarn.lock
+
+# TSC
+tsconfig.tsbuildinfo
+
+# Scaffold
+.env
+.scaffold
+build
+logs
+dist/
+__pycache__/
+*.pyc
+*.log
+.env.*
+!.env.example
+
+AGENTS.md

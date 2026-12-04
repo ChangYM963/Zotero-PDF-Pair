@@ -1,0 +1,19 @@
+{
+  "addons": {
+    "zotero-pdf-pair@local.experimental": {
+      "updates": [
+        {
+          "version": "1.0.0",
+          "update_link": "https://github.com/ChangYM963/Zotero-PDF-Pair/releases/download/v1.0.0/zotero-pdf-pair-1.0.0.xpi",
+          "update_hash": "sha256:890d9433617f790d8ac21aef57cc55a2f8e5c210368291458cc7988a6ea0685e",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "10.0.6",
+              "strict_max_version": "10.0.*"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
