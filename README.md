@@ -6,7 +6,7 @@
 
 [下载安装包](https://github.com/ChangYM963/Zotero-PDF-Pair/releases/download/v1.0.0/zotero-pdf-pair-1.0.0.xpi) · [全部版本与源码](https://github.com/ChangYM963/Zotero-PDF-Pair/releases) · [问题反馈](https://github.com/ChangYM963/Zotero-PDF-Pair/issues)
 
-![原文与译文在同一标签页中并排阅读，工具栏分别控制滚动同步与高亮同步](docs/images/side-by-side.png)
+![原文与译文在同一标签页中并排阅读，工具栏分别控制滚动同步与高亮同步](docs/images/side-by-side.png?v=2)
 
 _真实插件界面。截图使用自拟示例和人工编写的中文译文，用于说明操作，不代表模型翻译质量。_
 
@@ -38,13 +38,13 @@ GitHub 发布包已连接本仓库的更新地址。之前通过本地文件收�
 2. 打开英文原文，在 **PDF 正文区域** 单击右键，选择 **PDF 对照阅读**。
 3. 在弹出的列表中选择中文附件。同一文献的附件优先显示，也可搜索附件标题、文件名或论文标题。
 
-![附件选择器优先显示同一篇文献的中文 PDF](docs/images/attachment-picker.png)
+![附件选择器优先显示同一篇文献的中文 PDF](docs/images/attachment-picker.png?v=2)
 
 ### 自动翻译：生成中文单语附件
 
 先完成下文的“首次自动翻译准备”和“模型与 Key”，然后打开英文 PDF，在正文区域右键选择 **PDF2zh · 生成或打开中文对照**。
 
-![原文右键菜单中的对照阅读和 PDF2zh 翻译入口](docs/images/reader-menu.png)
+![原文右键菜单中的对照阅读和 PDF2zh 翻译入口](docs/images/reader-menu.png?v=2)
 
 翻译完成后，中文 PDF 会作为附件放到同一篇文献下，并自动打开左右双栏。再次执行会复用本插件为该版本原文生成的译文。修改模型只影响之后的新翻译，不会自动重译已有附件。
 
@@ -84,7 +84,7 @@ GitHub 发布包已连接本仓库的更新地址。之前通过本地文件收�
 
 打开 **编辑 → 设置 → PDF 对照阅读**，或使用 **工具 → PDF2zh 中文对照设置…**。
 
-![模型设置中的 OpenAI、Gemini、Qwen 独立 Key 输入框](docs/images/settings-keys.png)
+![模型设置中的 OpenAI、Gemini、Qwen 独立 Key 输入框](docs/images/settings-keys.png?v=2)
 
 | 服务              | 全文翻译                    | 高亮补配                           |
 | ----------------- | --------------------------- | ---------------------------------- |
@@ -100,7 +100,7 @@ GitHub 发布包已连接本仓库的更新地址。之前通过本地文件收�
 3. 在 **高亮 API 补配** 中独立选择服务、通用模型和推理强度。Qwen-MT 专门用于翻译，高亮补配使用支持结构化结果的通用模型。
 4. 点击 **保存翻译设置**。需要检查连通性时，点击相应测试按钮。
 
-![全文翻译与高亮补配分别选择服务和模型](docs/images/settings-models.png)
+![全文翻译与高亮补配分别选择服务和模型](docs/images/settings-models.png?v=2)
 
 | 接口   | 填写方式                                                                                          |
 | ------ | ------------------------------------------------------------------------------------------------- |
