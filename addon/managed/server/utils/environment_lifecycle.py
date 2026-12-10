@@ -11,9 +11,10 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Iterable
 
-from utils.package_network import print_probe_report
-from utils.package_network import probe_indexes
-from utils.package_network import usable_indexes
+from utils.locked_dependencies import (
+    PYTHON_VERSION, check_dependencies, install_command,
+    lock_path, package_env, read_lock, require_python, safe_index, subprocess_options,
+)
 
 
 def _configure_windows_console_output() -> None:
@@ -182,15 +183,9 @@ def load_requirements(
     env_tool: str,
     config_path: str | os.PathLike[str] | None = None,
 ) -> tuple[str, list[str]]:
-    config = load_environment_config(config_path)
-    engine_config = config.get(engine, {}).get(env_tool, {})
-    packages = list(engine_config.get("packages", []))
-    if packages and engine in ENGINE_ENV_NAMES and "bitstring>=4.3.0,<5" not in packages:
-        packages.append("bitstring>=4.3.0,<5")
-    return (
-        str(engine_config.get("python_version", "3.12")),
-        packages,
-    )
+    # Active user config is retained for compatibility but never controls code
+    # downloaded by the managed installer. Every entry point uses this lock.
+    return PYTHON_VERSION, read_lock(lock_path(engine))
 
 
 def _conda_info() -> dict | None:
@@ -391,25 +386,7 @@ def runtime_supports_deepseek_thinking(
 
 
 def _package_manager_env() -> dict[str, str]:
-    env = managed_python_env()
-    env.setdefault("UV_HTTP_CONNECT_TIMEOUT", "10")
-    env.setdefault("UV_HTTP_TIMEOUT", "120")
-    env.setdefault("UV_HTTP_RETRIES", "5")
-    return env
-
-
-def _pip_supports_dry_run(python_path: Path) -> bool:
-    try:
-        result = subprocess.run(
-            [str(python_path), "-I", "-m", "pip", "install", "--help"],
-            capture_output=True,
-            text=True,
-            env=managed_python_env(),
-            timeout=30,
-        )
-        return result.returncode == 0 and "--dry-run" in (result.stdout or "")
-    except Exception:
-        return False
+    return package_env()
 
 
 def _build_install_command(
@@ -421,29 +398,18 @@ def _build_install_command(
     dry_run: bool,
     reinstall: bool = False,
 ) -> list[str] | None:
-    requirements = list(requirements)
-    if env_tool == "uv":
-        uv_path = shutil.which("uv")
-        if not uv_path:
-            return None
-        command = [uv_path, "pip", "install"]
-        if dry_run:
-            command.append("--dry-run")
-        elif reinstall:
-            command.append("--reinstall")
-        command.extend(
-            ["--index-url", index_url, *requirements, "--python", str(python_path)]
-        )
-        return command
-    if dry_run and not _pip_supports_dry_run(python_path):
+    # uv can target an existing conda interpreter too. There is deliberately no
+    # unpinned pip fallback when uv is unavailable or a verified install fails.
+    uv_path = shutil.which("uv")
+    if not uv_path:
         return None
-    command = [str(python_path), "-I", "-m", "pip", "install"]
-    if dry_run:
-        command.append("--dry-run")
-    elif reinstall:
-        command.append("--force-reinstall")
-    command.extend(["--index-url", index_url, *requirements])
-    return command
+    requested = list(requirements)
+    selected_lock = next((lock_path(engine) for engine in ENGINE_ENV_NAMES
+                          if requested == read_lock(lock_path(engine))), None)
+    if selected_lock is None:
+        raise ValueError("Installation requirements do not match a bundled dependency lock")
+    return install_command(uv_path, python_path, selected_lock, index=index_url,
+                           dry_run=dry_run, reinstall=reinstall)
 
 
 def _resolver_preflight(
@@ -456,7 +422,7 @@ def _resolver_preflight(
         env_tool, python_path, requirements, index_url, dry_run=True
     )
     if command is None:
-        return env_tool == "conda"
+        return False
     try:
         result = subprocess.run(
             command,
@@ -465,6 +431,7 @@ def _resolver_preflight(
             text=True,
             env=_package_manager_env(),
             timeout=180,
+            **subprocess_options(),
         )
         return result.returncode == 0
     except Exception:
@@ -479,32 +446,10 @@ def choose_install_sources(
     preferred_index: str | None = None,
     network_timeout: float = 4.0,
 ) -> list[str]:
-    results = probe_indexes(
-        PRIMARY_PACKAGES[engine],
-        preferred_index=preferred_index,
-        timeout=network_timeout,
-    )
-    print_probe_report(results)
-    sources: list[str] = []
-    for result in usable_indexes(results):
-        if _resolver_preflight(env_tool, python_path, requirements, result.url):
-            sources.append(result.url)
-    return sources
-
-
-def _remove_conda_env(name: str) -> None:
-    if not shutil.which("conda") or not find_conda_env_path(name):
-        return
-    try:
-        subprocess.run(
-            ["conda", "env", "remove", "-n", name, "-y"],
-            cwd=SERVER_ROOT,
-            check=False,
-            env=managed_python_env(),
-            timeout=1200,
-        )
-    except Exception:
-        pass
+    # The default contacts only PyPI. An explicitly selected HTTPS mirror is
+    # allowed, but never gains an unverified fallback or different hashes.
+    index = safe_index(preferred_index)
+    return [index] if _resolver_preflight(env_tool, python_path, requirements, index) else []
 
 
 def _create_uv_environment(path: Path, python_version: str) -> Path:
@@ -514,13 +459,15 @@ def _create_uv_environment(path: Path, python_version: str) -> Path:
     existing = resolve_environment_python(path)
     if existing.exists():
         return existing
-    shutil.rmtree(path, ignore_errors=True)
+    if path.exists() or path.is_symlink():
+        raise RuntimeError("已有环境目录不完整，已保留；请检查后再重试。")
     subprocess.run(
-        [uv_path, "venv", str(path), "--python", python_version],
+        [uv_path, "--no-config", "venv", str(path), "--python", PYTHON_VERSION],
         cwd=SERVER_ROOT,
         check=True,
         env=_package_manager_env(),
         timeout=1200,
+        **subprocess_options(),
     )
     python_path = resolve_environment_python(path)
     if not python_path.exists():
@@ -535,39 +482,7 @@ def _create_conda_environment(name: str, python_version: str) -> tuple[Path, Pat
     python_path = _resolve_named_conda_python(name)
     if python_path is not None:
         return resolve_environment_root(python_path), python_path
-    subprocess.run(
-        [
-            conda_path,
-            "create",
-            "-n",
-            name,
-            f"python={python_version}",
-            "pip",
-            "-y",
-        ],
-        cwd=SERVER_ROOT,
-        check=True,
-        env=managed_python_env(),
-        timeout=1200,
-    )
-    python_path = _resolve_named_conda_python(name)
-    if python_path is None or not python_path.exists():
-        raise RuntimeError(
-            f"conda 环境 {name} 创建后仍找不到 Python 可执行文件。"
-            "请在终端执行 `conda activate " + name + "` 后运行 `where python`（Windows）"
-            "或 `which python` 确认环境是否可用。"
-        )
-    return resolve_environment_root(python_path), python_path
-
-
-def _cleanup_legacy_sidecar_environments(engine: str, env_tool: str) -> None:
-    env_name = ENGINE_ENV_NAMES[engine]
-    if env_tool == "uv":
-        shutil.rmtree(SERVER_ROOT / f"{env_name}.staging", ignore_errors=True)
-        shutil.rmtree(SERVER_ROOT / f"{env_name}.backup", ignore_errors=True)
-        return
-    _remove_conda_env(f"{env_name}-staging")
-    _remove_conda_env(f"{env_name}-backup")
+    raise RuntimeError("托管安装不再自动创建 conda 环境；请安装 uv。已有健康 conda 环境仍可使用。")
 
 
 def _ensure_canonical_environment(
@@ -610,6 +525,7 @@ def _run_install(
                 check=True,
                 env=_package_manager_env(),
                 timeout=1200,
+                **subprocess_options(),
             )
             return True
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
@@ -770,7 +686,8 @@ def transactional_install_or_update(
         print(f"❌ {engine} 没有声明安装依赖。")
         return False, selected_tool, existing[1] if existing else None
     try:
-        _cleanup_legacy_sidecar_environments(engine, selected_tool)
+        if not shutil.which("uv"):
+            raise RuntimeError("受校验的依赖安装需要 uv；未修改现有环境。")
         print("\n📦 将在当前翻译环境中直接安装/更新依赖，不再创建 staging 或 backup 环境。")
         if existing:
             env_dir, python_path = existing[1], existing[2]
@@ -785,6 +702,7 @@ def transactional_install_or_update(
         if not python_path.exists():
             print(f"❌ 找不到 Python 可执行文件: {python_path}")
             return False, selected_tool, env_dir
+        require_python(python_path)
         if existing and not force_reinstall:
             healthy, reason = managed_runtime_health(engine, python_path)
             if not healthy:
@@ -811,10 +729,12 @@ def transactional_install_or_update(
             python_path,
             requirements,
             sources,
-            reinstall=force_reinstall,
+            # A deliberate install/repair re-verifies every wheel. Healthy
+            # existing environments bypass this path entirely.
+            reinstall=True,
         ):
             return False, selected_tool, env_dir
-        if not validate_environment(
+        if not check_dependencies(shutil.which("uv"), python_path) or not validate_environment(
             engine,
             python_path,
             requirements,

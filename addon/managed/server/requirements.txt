@@ -1,6 +1,5 @@
-flask
-toml
-pypdf
-argparse
-PyMuPDF
-packaging
+# Compatibility entry point for manual pip/uv installs. Runtime pins and
+# distribution hashes are maintained in the bundled platform-specific lock.
+--require-hashes
+--only-binary :all:
+-r requirements-server.lock

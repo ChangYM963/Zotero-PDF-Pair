@@ -22,6 +22,7 @@ Copyright (C) 2026 Yiming Chang for the PDF Pair modifications. Existing upstrea
 ## Toolkit, dictionary and icons
 
 - Zotero Plugin Toolkit, copyright 2022 windingwind, MIT: https://github.com/windingwind/zotero-plugin-toolkit. Full license: `addon/licenses/zotero-plugin-toolkit-MIT.txt`.
+- The 1.0.1 build pins Toolkit 5.1.0-beta.13 and applies `scripts/toolkit-hardening.mjs`: its obsolete global script-execution and add-on-installation URL bridges and initialization calls are removed, while Menu/Prompt APIs are retained. The exact upstream module SHA-256 is verified before patching; dependency drift stops the build. These local modifications retain the toolkit's MIT license.
 - CC-CEDICT, copyright its contributors, CC BY-SA 4.0. Original snapshot `2026-11-09T04:23:50Z` is in `vendor-source/cc-cedict.txt.gz`. Changes and source links: `addon/content/highlight-lexicon-LICENSE.txt`. The dictionary and adaptation remain under CC BY-SA 4.0, separate from the code license.
 - The main PDF Pair icon was created for this release. Generic toolbar icons inherited with the reader include Material Symbols by Google, Apache License 2.0; see `addon/licenses/material-symbols-Apache-2.0.txt`.
 

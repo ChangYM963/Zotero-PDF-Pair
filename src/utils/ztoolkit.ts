@@ -20,10 +20,8 @@ function initZToolkit(_ztoolkit: ReturnType<typeof createZToolkit>) {
   _ztoolkit.basicOptions.log.disableConsole = env === "production";
   _ztoolkit.UI.basicOptions.ui.enableElementJSONLog = __env__ === "development";
   _ztoolkit.UI.basicOptions.ui.enableElementDOMLog = __env__ === "development";
-  // Getting basicOptions.debug will load global modules like the debug bridge.
-  // since we want to deprecate it, should avoid using it unless necessary.
-  // _ztoolkit.basicOptions.debug.disableDebugBridgePassword =
-  //   __env__ === "development";
+  // scripts/toolkit-hardening.mjs removes the obsolete URL bridges at build time.
+  // Prompt and Menu remain available without registering shared debug/install URLs.
   _ztoolkit.basicOptions.api.pluginID = config.addonID;
   const faviconURI = `chrome://${config.addonRef}/content/icons/pdf-pair.svg`;
   _ztoolkit.ProgressWindow.setIconURI("default", faviconURI);

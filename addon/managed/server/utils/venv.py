@@ -16,6 +16,7 @@ from utils.environment_lifecycle import environment_path_entries
 from utils.environment_lifecycle import find_conda_env_path
 from utils.environment_lifecycle import find_existing_environment
 from utils.environment_lifecycle import load_requirements
+from utils.environment_lifecycle import load_environment_config
 from utils.environment_lifecycle import managed_python_env
 from utils.environment_lifecycle import managed_runtime_health
 from utils.environment_lifecycle import maybe_prompt_existing_user_update
@@ -174,7 +175,13 @@ class VirtualEnvManager:
         still cause a transactional repair attempt.
         """
         try:
-            _, required_packages = load_requirements(engine, env_tool, self.config_path)
+            # Existing healthy installations remain usable without claiming
+            # that their historical downloads were checked against new hashes.
+            # The legacy config is read only for presence checks, never installs.
+            configuration = load_environment_config(self.config_path)
+            required_packages = list(configuration.get(engine, {}).get(env_tool, {}).get("packages", []))
+            if engine == "pdf2zh_next":
+                required_packages.append("bitstring>=4.3.0,<5")
             if required_packages:
                 code = (
                     "from packaging.requirements import Requirement; "

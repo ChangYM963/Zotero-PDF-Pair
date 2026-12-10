@@ -1,0 +1,11 @@
+# Optional original PDF2zh engine; resolved separately from PDF2zh Next.
+pdf2zh==1.9.11
+pypdf
+PyMuPDF
+flask
+numpy==2.2.0
+toml
+pdfminer.six==20250416
+packaging
+bitstring==4.4.0
+tencentcloud-sdk-python-tmt<3.1

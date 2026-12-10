@@ -81,6 +81,7 @@ def serve(port, idle, uv):
     # debug output saved by this launcher. The official engine still handles
     # its normal files and configuration.
     os.chdir(Path(__file__).resolve().parent)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     os.environ['PATH'] = str(Path(uv).resolve().parent) + os.pathsep + os.environ.get('PATH', '')
     os.environ['PYTHONIOENCODING'] = 'utf-8'
     sys.stdin = open(os.devnull, 'r')

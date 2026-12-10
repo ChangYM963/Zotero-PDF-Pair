@@ -6,9 +6,12 @@ import io
 import json
 import re
 import shutil
+import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'addon' / 'managed' / 'server'))
+from utils.locked_dependencies import read_lock
 PACKAGE = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
 VERSION = PACKAGE['version']
 NAME = 'zotero-pdf-pair-' + VERSION
@@ -49,6 +52,21 @@ def validate_xpi(path):
         assert manifest['applications']['zotero']['id'] == PACKAGE['config']['addonID']
         assert manifest['applications']['zotero']['update_url'] == 'https://raw.githubusercontent.com/ChangYM963/Zotero-PDF-Pair/main/update.json'
         names = z.namelist()
+        bundle = z.read('content/scripts/zotero-pdf-pair.js').decode('utf-8')
+        for obsolete in ('zotero://plugin', 'zotero://ztoolkit-debug', 'AddonManager.getInstallForURL'):
+            assert obsolete not in bundle, 'Obsolete toolkit entry point in production bundle'
+        for engine in ('server', 'next', 'legacy'):
+            relative = 'managed/server/requirements-' + engine + '.lock'
+            locked = ROOT / 'addon' / relative
+            assert read_lock(locked), 'Empty dependency lock'
+            assert z.read(relative) == locked.read_bytes(), 'Stale dependency lock'
+        extraction = json.loads(z.read('managed/server-files.json'))
+        actual = sorted(n.removeprefix('managed/server/') for n in names
+                        if n.startswith('managed/server/') and not n.endswith('/'))
+        assert sorted(extraction) == actual, 'Incomplete managed extraction manifest'
+        launch = z.read('content/scripts/ondemand.js').decode('utf-8')
+        assert '--with-requirements' not in launch
+        assert 'managed_bootstrap.py' in launch and '3.12.13' in launch
         for n in names:
             assert not any(p in n.split('/') for p in ('.git', '.scaffold', 'node_modules', '__pycache__', 'profile'))
             assert not n.endswith(('.log', '.pyc', '.map'))

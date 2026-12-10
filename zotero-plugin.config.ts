@@ -1,5 +1,6 @@
 import { defineConfig } from "zotero-plugin-scaffold";
 import pkg from "./package.json";
+import { hardenedToolkitPlugin } from "./scripts/toolkit-hardening.mjs";
 
 export default defineConfig({
   source: ["src", "addon"],
@@ -15,7 +16,7 @@ export default defineConfig({
   build: {
     // Keep the project's fixed update channel in the bundled manifest.
     makeManifest: { enable: false },
-    assets: ["addon/**/*.*"],
+    assets: ["addon/**/*.*", "!addon/**/__pycache__/**", "!addon/**/*.pyc"],
     define: {
       ...pkg.config,
       author: pkg.author,
@@ -34,6 +35,7 @@ export default defineConfig({
           __env__: `"${process.env.NODE_ENV}"`,
         },
         bundle: true,
+        plugins: [hardenedToolkitPlugin()],
         target: "firefox115",
         outfile: `.scaffold/build/addon/content/scripts/${pkg.config.addonRef}.js`,
       },
@@ -44,10 +46,18 @@ export default defineConfig({
 
   test: {
     entries:
-      process.env.PDF_PAIR_DOCS === "1" ? ".scaffold/docs-tests" : "test",
+      process.env.PDF_PAIR_DOCS === "1"
+        ? ".scaffold/docs-tests"
+        : process.env.PDF_PAIR_UPGRADE_TEST === "1"
+          ? ".scaffold/upgrade-tests"
+          : "test",
     watch: false,
     mocha: { timeout: 60000 },
     prefs: {
+      "extensions.zotero.pdfPairTest.previousXpiPath":
+        process.env.PDF_PAIR_TEST_PREVIOUS_XPI || "",
+      "extensions.zotero.pdfPairTest.servicePreviousXpiPath":
+        process.env.PDF_PAIR_TEST_SERVICE_PREVIOUS_XPI || "",
       "extensions.zotero.pdfPairTest.docs": process.env.PDF_PAIR_DOCS === "1",
       "extensions.zotero.pdfPairTest.docsStage":
         process.env.PDF_PAIR_DOCS_STAGE || "all",

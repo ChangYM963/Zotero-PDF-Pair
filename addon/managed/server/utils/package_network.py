@@ -11,9 +11,6 @@ from dataclasses import dataclass
 
 DEFAULT_INDEXES = [
     ("PyPI", "https://pypi.org/simple"),
-    ("USTC", "https://mirrors.ustc.edu.cn/pypi/simple"),
-    ("TUNA", "https://pypi.tuna.tsinghua.edu.cn/simple"),
-    ("Aliyun", "https://mirrors.aliyun.com/pypi/simple"),
 ]
 
 _USER_AGENT = "Zotero-PDF2zh-Package-Preflight/1.0"
@@ -170,7 +167,8 @@ def probe_indexes(
     candidates: list[tuple[str, str]] = []
     if preferred_index:
         candidates.append(("Custom", normalize_index_url(preferred_index)))
-    candidates.extend(DEFAULT_INDEXES)
+    else:
+        candidates.extend(DEFAULT_INDEXES)
 
     # Keep order stable while removing duplicate URLs.
     deduped: list[tuple[str, str]] = []

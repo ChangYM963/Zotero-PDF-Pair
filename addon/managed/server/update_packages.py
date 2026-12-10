@@ -39,7 +39,7 @@ def main() -> int:
     parser.add_argument(
         "--index-url",
         default=None,
-        help="优先测试的自定义 PyPI 镜像；失败时仍会尝试内置备用源。",
+        help="显式选择 HTTPS 包镜像；默认仅 PyPI，失败不切换来源，始终校验固定哈希。",
     )
     parser.add_argument(
         "--network-timeout",

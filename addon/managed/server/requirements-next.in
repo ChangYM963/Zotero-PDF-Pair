@@ -1,0 +1,5 @@
+# Keep the translation engine used by the validated 1.0.0 installation.
+-r requirements-server.in
+pdf2zh-next==2.10.2
+BabelDOC==0.7.1
+bitstring==4.4.0

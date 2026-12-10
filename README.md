@@ -2,9 +2,9 @@
 
 在 Zotero 的同一标签页中并排阅读原文与译文，支持同步滚动、独立翻页和双向高亮配对。内置 PDF2zh 按需翻译服务，生成保留论文版面的中文单语 PDF，自动添加到同一文献的附件中。
 
-**当前版本：1.0.0** · 维护者：[Yiming Chang](https://changym963.github.io/)
+**当前版本：1.0.1** · 维护者：[Yiming Chang](https://changym963.github.io/)
 
-[下载安装包](https://github.com/ChangYM963/Zotero-PDF-Pair/releases/download/v1.0.0/zotero-pdf-pair-1.0.0.xpi) · [全部版本与源码](https://github.com/ChangYM963/Zotero-PDF-Pair/releases) · [问题反馈](https://github.com/ChangYM963/Zotero-PDF-Pair/issues)
+[下载安装包](https://github.com/ChangYM963/Zotero-PDF-Pair/releases/download/v1.0.1/zotero-pdf-pair-1.0.1.xpi) · [全部版本与源码](https://github.com/ChangYM963/Zotero-PDF-Pair/releases) · [问题反馈](https://github.com/ChangYM963/Zotero-PDF-Pair/issues)
 
 ![原文与译文在同一标签页中并排阅读，工具栏分别控制滚动同步与高亮同步](docs/images/side-by-side.png?v=2)
 
@@ -18,15 +18,17 @@ _真实插件界面。截图为真实匿名文章对照翻译，用于说明操�
 
 ## 安装与升级
 
-1. 在 [Release 页面](https://github.com/ChangYM963/Zotero-PDF-Pair/releases/latest)的 **Assets** 中下载 `zotero-pdf-pair-1.0.0.xpi`。普通使用者不需要下载源码 ZIP。
+1. 在 [Release 页面](https://github.com/ChangYM963/Zotero-PDF-Pair/releases/latest)的 **Assets** 中下载 `zotero-pdf-pair-1.0.1.xpi`。普通使用者不需要下载源码 ZIP。
 2. Zotero → 工具 → 插件 → 齿轮菜单 → Install Plugin From File / 从文件安装插件，选择 XPI。
 3. 已有译文可以直接开始对照阅读；需要自动翻译时，再按下文准备服务并填写模型与 Key。
 
 > 如果浏览器把 XPI 识别为扩展，请保存文件到电脑，再从 Zotero 的插件管理器安装。无需另外安装独立的 Zotero PDF2zh 插件。
 
-兼容范围为 **Zotero 10.0.6–10.0.x**。正式安装包在 Windows 的独立 Zotero 配置中测试。本机翻译服务的自动启动目前仅支持 Windows，其他平台尚未完成端到端验证。
+兼容范围为 **Zotero 10.0.6–10.0.x**。1.0.1 正式安装包在 Windows 的独立 Zotero 10.0.10 配置中测试，验证结果见 [发布验证记录](docs/validation-1.0.1.md)。本机翻译服务的自动启动目前仅支持 Windows，其他平台尚未完成端到端验证。
 
-0.5.0 用户可直接覆盖安装。插件标识、配置命名空间和缓存目录保持不变，包括内部的 `zotero-pdf-pair@local.experimental` 标识。该标识用于识别升级关系。已有 Key、译文附件、配对记录与高亮缓存会继续使用。
+0.5.0 / 1.0.0 用户可直接覆盖安装，无需先卸载。插件标识、配置命名空间和缓存目录保持不变，包括内部的 `zotero-pdf-pair@local.experimental` 标识。该标识用于识别升级关系。已有 Key、译文附件、配对记录与高亮缓存会继续使用。
+
+**升级到 1.0.1 后请完全退出并重新启动 Zotero**，使旧版本留在进程中的工具库入口退出。1.0.1 是完整 XPI，主要加固依赖下载和正式版调试入口，不需要额外“打补丁”。
 
 GitHub 发布包已连接本仓库的更新地址。之前通过本地文件收到的预发布安装包需要手动安装一次这里的 XPI，之后可由 Zotero 检查本项目更新。若自动更新失败，也可从 Releases 下载新版覆盖安装。
 
@@ -143,6 +145,8 @@ GitHub 发布包已连接本仓库的更新地址。之前通过本地文件收�
 - 普通阅读、滚动和本地高亮匹配不调用模型。已有译文与成功补配缓存可复用。手动测试、未缓存补配或新翻译会发起请求，缓存不保证供应商零计费。
 - 仅在导入成功且文件哈希匹配时删除本任务的暂存副本，保留原文与正式译文附件。
 - 内置服务不拉取上游公告，也不从上游仓库自动更新源码。升级时仅替换已知版本的内置文件，保留 Python 环境、配置与文献。
+- 1.0.1 的 Windows x64 托管安装固定 Python 3.12.13，服务和两种翻译引擎分别使用完整依赖锁；新安装、修复和手动维护均要求 SHA-256 校验，只安装 wheel，默认仅使用官方 PyPI。校验失败会停止，不降级为无校验安装。
+- 升级后继续复用已有健康的翻译环境，避免重装大体积依赖；这些历史安装不会被宣称为已经按新锁回溯验证。首次启动新版会建立一个独立的小型服务环境。详细范围与维护方法见 [依赖与安全加固说明](docs/security.md)。
 
 ## 构建与验证
 
@@ -152,6 +156,8 @@ GitHub 发布包已连接本仓库的更新地址。之前通过本地文件收�
 npm ci --ignore-scripts
 npm run build
 node --test test/managed-release.test.mjs
+node --test test/toolkit-hardening.test.mjs
+python -m unittest discover -s test -p "test_*.py"
 npm run release
 ```
 

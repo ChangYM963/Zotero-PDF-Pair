@@ -9,4 +9,6 @@ The bundled translation service derives from Zotero PDF2zh by guaguastandup and 
 
 Code license: AGPL-3.0-or-later; see LICENSE.txt. Zotero Plugin Toolkit is MIT licensed. Generic Material Symbols icons are Apache-2.0 licensed; see licenses/. The adapted CC-CEDICT dictionary is CC BY-SA 4.0; see content/highlight-lexicon-LICENSE.txt.
 
+Toolkit 5.1.0-beta.13 is locally modified at build time to remove its obsolete global script-execution and add-on-installation URL bridges. Its Menu/Prompt APIs and MIT license are retained. See scripts/toolkit-hardening.mjs in the corresponding source archive for the digest-checked patch.
+
 Matching complete source: zotero-pdf-pair-1.0.0-source.zip, distributed alongside this XPI. See its NOTICE.md for source revisions and modifications. Source and notices must accompany redistribution. Credits do not imply upstream endorsement or support of this release.

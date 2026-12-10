@@ -2,6 +2,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+if (process.env.PDF_PAIR_UPGRADE_TEST === "1") {
+  if (!process.env.PDF_PAIR_TEST_PREVIOUS_XPI)
+    throw new Error("Upgrade tests require the previously released XPI");
+  fs.mkdirSync(".scaffold/upgrade-tests", { recursive: true });
+  fs.writeFileSync(
+    ".scaffold/upgrade-tests/upgrade.test.ts",
+    'import "../../test/00-packaged-install.test";\nimport "../../test/managedUpgrade.integration.test";\n',
+  );
+}
 if (process.env.PDF_PAIR_DOCS === "1") {
   fs.mkdirSync(".scaffold/docs-tests", { recursive: true });
   fs.writeFileSync(
@@ -30,6 +39,27 @@ source = source.replace(
 source = source.replace(
   "this.zotero?.kill();\n    killZotero();",
   "this.zotero?.kill(); // Stop only the runner-owned test process",
+);
+source = source.replace(
+  "await this.remoteFirefox.connect(remotePort);",
+  `let startupTimer, startupExit;
+    try {
+      await Promise.race([
+        this.remoteFirefox.connect(remotePort),
+        new Promise((_, reject) => {
+          startupExit = (code, signal) => {
+            // Windows may hand off from the launcher to a second app process.
+            if (code === 0 && !signal) return;
+            reject(new Error("Isolated Zotero exited before debugger startup: " + code + "/" + signal));
+          };
+          this.zotero.once("close", startupExit);
+          startupTimer = setTimeout(() => reject(new Error("Isolated Zotero debugger startup timed out")), 60000);
+        })
+      ]);
+    } finally {
+      clearTimeout(startupTimer);
+      if (startupExit) this.zotero.off("close", startupExit);
+    }`,
 );
 source = source.replace(
   "duration: test.duration, error, indents: indents + 1",

@@ -1,5 +1,12 @@
 [
   {
+    "path": "favicon.svg",
+    "previous": [
+      "1099c0f92968e2f393a8debdd0fea999c840ce15c157b04f054655aa4b2349c4"
+    ],
+    "sha256": "94c5384c6b1ec5460001267e6c57521839344c790aa2ae7ba9cabe6d72aaba01"
+  },
+  {
     "path": "index.html",
     "previous": [
       "0aa5ef966b1afd8c04fc19d9d115762f43be91859b45ddd973101c0c774eca3d"
@@ -7,11 +14,17 @@
     "sha256": "ca7a4e204db31ec899bc5726ee454f2e790fc481e34291b2e201c5830966d3fc"
   },
   {
-    "path": "favicon.svg",
+    "path": "managed_bootstrap.py",
+    "previous": [],
+    "sha256": "32b212fbfe33ddf2b59d87a4a993a0c7216dd41364ecb6562542c8b09ce5d969",
+    "create": true
+  },
+  {
+    "path": "managed_main.py",
     "previous": [
-      "1099c0f92968e2f393a8debdd0fea999c840ce15c157b04f054655aa4b2349c4"
+      "6da9e9460a527888deac012105a6df1861f31cab07bcc314471352fbbb841e53"
     ],
-    "sha256": "94c5384c6b1ec5460001267e6c57521839344c790aa2ae7ba9cabe6d72aaba01"
+    "sha256": "6cca1a1ada253bbd30f7d3587beafcf40adde32375cbe1cd88ad0ce80f83b864"
   },
   {
     "path": "notice.json",
@@ -21,6 +34,49 @@
     "sha256": "e7fc85f5309bdb1951bf381e558386d69bb9b7fa16e7be76b0c9de98555309ad"
   },
   {
+    "path": "requirements-legacy.in",
+    "previous": [],
+    "sha256": "5e5f76b46226a15f5cad85a9ae6d53ed8793ed2e5f09048eb3b2d10b103639d0",
+    "create": true
+  },
+  {
+    "path": "requirements-legacy.lock",
+    "previous": [],
+    "sha256": "fa5fec21072262a27a9163808d4080ac67cf74d23a9c2d504e1cbb591613950b",
+    "create": true
+  },
+  {
+    "path": "requirements-next.in",
+    "previous": [],
+    "sha256": "66bebdde83bbe491297c55605e6d2f347ff1308aff76b13686ffef7428a08d4e",
+    "create": true
+  },
+  {
+    "path": "requirements-next.lock",
+    "previous": [],
+    "sha256": "d796f6e1b2176724dbe8a9ad419ed51f6fa77217ccea1190676a2b1154f09998",
+    "create": true
+  },
+  {
+    "path": "requirements-server.in",
+    "previous": [],
+    "sha256": "d79e26fdd2a85844b9c76bc7200a985c38228d774b451b25cf7be27eece55acb",
+    "create": true
+  },
+  {
+    "path": "requirements-server.lock",
+    "previous": [],
+    "sha256": "87427908c4d47f70afb0f68501adc0e51bbaaedbfdf61e7e370aa245c82bbb1e",
+    "create": true
+  },
+  {
+    "path": "requirements.txt",
+    "previous": [
+      "92493fbacf902554047d7cd4dbf2d3380fa9dc315b20b5dc9b9100da563e9964"
+    ],
+    "sha256": "1ef9f66904a999629384b3f6a703fe86fbc2d2da39d267b82d618b267902884f"
+  },
+  {
     "path": "server.py",
     "previous": [
       "f21fb4b34e88654ed9076a778d5b632dda968317924075260ac10fee1f22435a"
@@ -28,10 +84,44 @@
     "sha256": "40ed4621400383e6422d72bf50dee33cc3123ac184eb94c7876eac5780333a07"
   },
   {
+    "path": "update_packages.py",
+    "previous": [
+      "7605961b537d7b3a1583d8669f0f0ab555a64525e1362d0848c5354d82ecf397"
+    ],
+    "sha256": "ffe129ce586f5a032d5776d24924e829bfb35a2bd4cf588b109cc776e561cc12"
+  },
+  {
     "path": "utils/auto_update.py",
     "previous": [
       "92b807722680ee15a7072dd23241e92686da3f8a4dc56cd81d856873b7ac6abd"
     ],
     "sha256": "b26033282aca736a15620a6a070bfc929a8ed1c8d91f87f64308f932d4353757"
+  },
+  {
+    "path": "utils/environment_lifecycle.py",
+    "previous": [
+      "3a342dd41c3097f4e539a9250a85892ef3b5e84dba8fc74385a6182e9f1fba7e"
+    ],
+    "sha256": "0717a020be4ffa93530e2adcb042665690a8b8446e6d5cf29855e3d03c94d355"
+  },
+  {
+    "path": "utils/locked_dependencies.py",
+    "previous": [],
+    "sha256": "99c8f46e64cf8168f1e9f7e8582f8976c35bc0231b6cd991eb89c420b80a251e",
+    "create": true
+  },
+  {
+    "path": "utils/package_network.py",
+    "previous": [
+      "60ecb3714d54f1ca3b33e2271f9ae0661fe3098345fe1372ab3ef645f88ccae4"
+    ],
+    "sha256": "5ec00cf9d1e6780f859f0cc84ca2a8041768dab1bfee5497ee6f511fd7e5ef72"
+  },
+  {
+    "path": "utils/venv.py",
+    "previous": [
+      "2f22b53ed45420a0b3145a3474ee64483a79a46204a26b88925472e7dd0f5701"
+    ],
+    "sha256": "1d13c5458a5288d8fba1a02a3b5dec5fb28990fc4145afb80cc6d4a2b080a04b"
   }
 ]

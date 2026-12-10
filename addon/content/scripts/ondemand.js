@@ -49,7 +49,45 @@ var PDF2zhOnDemand = (() => {
     }
     throw new Error("找不到 uv.exe。请将 uv 加入 PATH，或在 Zotero 配置编辑器的 extensions.zotero.pdf2zh.onDemandUV 中填写 uv.exe 完整路径，然后重启 Zotero。");
   }
-  async function refreshBundledFiles(dest) {
+  function localPathGuard() {
+    // nsIFile.isSymlink() always returns false on Windows. Query the real
+    // attributes instead; junctions and symlinks both carry REPARSE_POINT.
+    // Load no native library until a managed installation is actually prepared.
+    let library, attributes, ctypes;
+    if(Zotero.isWin){
+      try{
+        ({ctypes}=ChromeUtils.importESModule("resource://gre/modules/ctypes.sys.mjs"));
+        library=ctypes.open("kernel32.dll");
+        attributes=library.declare("GetFileAttributesW",ctypes.winapi_abi,ctypes.uint32_t,ctypes.char16_t.ptr);
+      }catch(e){
+        if(library)library.close();
+        throw new Error("无法检查 Windows 服务路径，已停止写入并保留原文件。");
+      }
+    }
+    return {
+      check(path){
+        for(let current=path;current;){
+          if(Zotero.isWin){
+            const flags=attributes(current), error=ctypes.winLastError;
+            if(flags===0xffffffff){
+              // Missing new resources are expected. Access failures are not.
+              if(error!==2 && error!==3)throw new Error("无法检查 Windows 服务路径（错误 "+error+"），已保留原文件。");
+            }else if(flags & 0x400){
+              throw new Error("本机服务路径包含符号链接或目录联接，已保留原文件。");
+            }
+          }else{
+            const file=Zotero.File.pathToFile(current);
+            if(file.isSymlink())throw new Error("本机服务路径包含符号链接，已保留原文件。");
+          }
+          const parent=PathUtils.parent(current);
+          if(!parent || parent===current)break;
+          current=parent;
+        }
+      },
+      close(){if(library)library.close();}
+    };
+  }
+  async function refreshBundledFiles(dest,guard) {
     // Upgrade only bytes known to have shipped with this add-on. Keep existing
     // Python environments, settings, PDFs and custom edits in place.
     const zip=Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(Ci.nsIZipReader);
@@ -67,49 +105,67 @@ var PDF2zhOnDemand = (() => {
     for(const entry of entries){
       const parts=entry.path.split("/");
       if(!parts.every(s=>/^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(s)))throw new Error("非法的服务升级路径");
-      for(let i=0;i<=parts.length;i++){
-        const file=Zotero.File.pathToFile(PathUtils.join(dest,...parts.slice(0,i)));
-        if(file.isSymlink())throw new Error("本机服务升级路径包含符号链接，已保留原文件。");
-      }
       const target=PathUtils.join(dest,...parts);
-      const hash=await IOUtils.computeHexDigest(target,"sha256");
-      if(hash===entry.sha256)continue;
-      if(!entry.previous.includes(hash))throw new Error("本机服务文件已被修改，未覆盖："+target);
+      guard.check(target);
+      guard.check(target+".pdf-pair-update.tmp");
+      if(await IOUtils.exists(target)){
+        const hash=await IOUtils.computeHexDigest(target,"sha256");
+        if(hash===entry.sha256)continue;
+        if(!entry.previous.includes(hash))throw new Error("本机服务文件已被修改，未覆盖："+target);
+      }else if(entry.create!==true){
+        throw new Error("本机服务文件缺失，未覆盖："+target);
+      }
       pending.push({target,text:read("managed/server/"+entry.path)});
     }
     }finally{zip.close();}
     for(const entry of pending){
+      guard.check(entry.target);
+      guard.check(entry.target+".pdf-pair-update.tmp");
+      await IOUtils.makeDirectory(PathUtils.parent(entry.target),{ignoreExisting:true,createAncestors:true});
       await IOUtils.writeUTF8(entry.target,entry.text,{tmpPath:entry.target+".pdf-pair-update.tmp"});
     }
   }
   async function unpack(){
     const base=PathUtils.join(Zotero.DataDirectory.dir,"pdf2zh-local");
     const dest=PathUtils.join(base,"server-4.1.8-on1");
-    if(await IOUtils.exists(PathUtils.join(dest,".ready-v1"))){await refreshBundledFiles(dest);return dest;}
+    const guard=localPathGuard();
+    try{
+    guard.check(PathUtils.join(dest,".ready-v1"));
+    if(await IOUtils.exists(PathUtils.join(dest,".ready-v1"))){await refreshBundledFiles(dest,guard);return dest;}
     if(await IOUtils.exists(dest))throw new Error("本机服务目录不完整；请先检查 "+dest+"，不会覆盖已有文件。");
     await IOUtils.makeDirectory(base,{ignoreExisting:true,createAncestors:true});
     const stage=await IOUtils.createUniqueDirectory(base,"install");
     try {
+      guard.check(stage);
       const zip=Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(Ci.nsIZipReader);
       const file=Services.io.newURI(rootURI).QueryInterface(Ci.nsIJARURI).JARFile.QueryInterface(Ci.nsIFileURL).file;
       zip.open(file);
       try{
         const prefix="managed/server/";
         // Build-time audited manifest: regular, ASCII relative paths only.
-        for(const rel of ["bo.mp3", "config/config.json.example", "config/config.toml.example", "config/venv.json.example", "favicon.svg", "index.html", "manage_packages.py", "managed_main.py", "notice.json", "requirements.txt", "server.py", "update_packages.py", "utils/auto_update.py", "utils/config.py", "utils/config_map.py", "utils/config_migration.py", "utils/cropper.py", "utils/deepseek_thinking.py", "utils/environment_lifecycle.py", "utils/error_catalog.py", "utils/execute.py", "utils/package_network.py", "utils/record.py", "utils/reference_skip.py", "utils/table_batching.py", "utils/table_code.py", "utils/table_columns.py", "utils/table_geometry.py", "utils/table_images.py", "utils/table_labels.py", "utils/table_layout.py", "utils/table_mode.py", "utils/table_process.py", "utils/table_runner.py", "utils/table_runtime.py", "utils/table_semantics.py", "utils/table_structure.py", "utils/task_manager.py", "utils/venv.py"]){
+        const converter=Cc["@mozilla.org/intl/converter-input-stream;1"].createInstance(Ci.nsIConverterInputStream);
+        converter.init(zip.getInputStream("managed/server-files.json"),"UTF-8",0,0);
+        let manifestText="";
+        try{const out={};while(converter.readString(8192,out))manifestText+=out.value;}finally{converter.close();}
+        for(const rel of JSON.parse(manifestText)){
           if(!rel.split("/").every(s=>/^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(s)))throw new Error("非法的服务资源路径");
           const target=PathUtils.join(stage,...rel.split("/"));
+          guard.check(target);
           await IOUtils.makeDirectory(PathUtils.parent(target),{ignoreExisting:true,createAncestors:true});
           zip.extract(prefix+rel,Zotero.File.pathToFile(target));
         }
       }finally{zip.close();}
+      guard.check(PathUtils.join(stage,".ready-v1"));
       await IOUtils.writeUTF8(PathUtils.join(stage,".ready-v1"),"4.1.8-on1");
+      guard.check(dest);
       await IOUtils.move(stage,dest,{noOverwrite:true});
     } catch (error) {
+      guard.check(stage);
       await IOUtils.remove(stage,{recursive:true,ignoreAbsent:true});
       if(!await IOUtils.exists(PathUtils.join(dest,".ready-v1")))throw error;
     }
     return dest;
+    }finally{guard.close();}
   }
   async function warm(base) {
     const available=await probe(base);if(available)return available;
@@ -121,8 +177,10 @@ var PDF2zhOnDemand = (() => {
     let child=children.get(base);
     if(!child || !child.isRunning){
       const minutes=Math.max(1,Math.min(60,Number(pref("onDemandIdleMinutes"))||5));
-      const args=["run","--no-project","--directory",dir,"--python","3.12","--with-requirements",PathUtils.join(dir,"requirements.txt"),
-        "python","-u",PathUtils.join(dir,"managed_main.py"),"--uv",uv,"--port",port,"--idle",String(minutes*60)];
+      // This first interpreter executes only the bundled standard-library
+      // bootstrap. Every third-party install then requires the shipped hashes.
+      const args=["run","--no-project","--no-config","--directory",dir,"--python","3.12.13",
+        "python","-I","-u",PathUtils.join(dir,"managed_bootstrap.py"),"--uv",uv,"--port",port,"--idle",String(minutes*60)];
       child=Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
       child.init(Zotero.File.pathToFile(uv));child.startHidden=true;child.noShell=true;
       child.runwAsync(args,args.length,{observe() {if(children.get(base)===child)children.delete(base);}},false);
